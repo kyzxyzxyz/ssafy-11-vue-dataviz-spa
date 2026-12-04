@@ -239,17 +239,45 @@ src/
 
 ## 12. 실행 화면
 
-> 제출 전 `docs/screenshots/` 에 캡처를 넣습니다.
+> 1280px 너비 데스크톱 화면에서 캡처했습니다. (`docs/screenshots/`)
 
-| 화면 | 파일 |
+### 메인 페이지 (F1103, F1104)
+요약 수치, 판매량·평점·리뷰 TOP 10, 장르군별 대표 이미지와 대표작, 인기 독서 노트, 신간 화제작
+
+![메인 페이지](docs/screenshots/landing.png)
+
+### 도서 목록 · 분류별 필터 · 검색 (F1105, F1106, F1107)
+장르군 `과학·환경` 선택 + 검색어 `우주` → 10,000권 중 88권
+
+![도서 목록](docs/screenshots/items.png)
+
+### 도서 상세 · 위치 시각화 · 외부 API (F1108, F1109, F1119)
+상세 지표, 환율 환산(ExchangeRate-API), 같은 주제의 실제 도서(Open Library), 장르군 내 백분위(Chart.js)와 분포 속 위치(ECharts)
+
+![도서 상세](docs/screenshots/item-detail.png)
+
+### 인사이트 대시보드 · AI 분석 · 데이터 리포트 (F1101, F1113, F1114, F1115, F1117)
+필터 → 요약 수치 5개와 차트 4개 동시 갱신, 집계 결과를 AI가 해석, 결측·IQR·상관 리포트
+
+![인사이트 대시보드](docs/screenshots/insights.png)
+
+### 독서 노트 작성 · 차트 첨부 · AI 글쓰기 (F1110, F1116, F1118)
+
+| AI 피드백 대기 | AI 피드백 결과 (diff) |
 |---|---|
-| 메인 (F1103, F1104) | `docs/screenshots/landing.png` |
-| 항목 목록 · 필터 · 검색 (F1105~F1107) | `docs/screenshots/items.png` |
-| 항목 상세 · 위치 시각화 · 외부 API (F1108, F1109, F1119) | `docs/screenshots/item-detail.png` |
-| 게시글 작성 · 차트 첨부 · AI 글쓰기 (F1110, F1116, F1118) | `docs/screenshots/post-write.png` |
-| 게시글 목록 / 상세 (F1111, F1112) | `docs/screenshots/posts.png`, `post-detail.png` |
-| 대시보드 · 필터 · AI 분석 (F1113~F1115, F1117) | `docs/screenshots/insights.png` |
-| GitLab 커밋 내역 (NF1101) | `docs/screenshots/commits.png` |
+| ![AI 대기](docs/screenshots/post-write-ai-wait.png) | ![AI 결과](docs/screenshots/post-write.png) |
+
+### 독서 노트 상세 · 첨부 차트 · 댓글 (F1112, F1116)
+
+![노트 상세](docs/screenshots/post-detail.png)
+
+### 독서 노트 목록 (F1111)
+
+![노트 목록](docs/screenshots/posts.png)
+
+### GitLab 커밋 내역 (NF1101)
+
+> 제출 전 GitLab 의 Repository → Commits 화면을 캡처해 `docs/screenshots/commits.png` 로 추가합니다.
 
 ## 13. 개발하며 겪은 문제와 해결
 
@@ -260,6 +288,7 @@ src/
 | 페이지를 옮겨도 스크롤이 중간에 남음 | Vue Router 기본 동작 | `scrollBehavior` 추가 (필터 query 변경 시에는 유지) |
 | 외부 도서 API 429 | Google Books Key 없는 요청의 공용 한도 | Open Library 로 교체 |
 | 가격대 막대가 고가·저가·중가 순 | 가나다 정렬 | 분류 정의에 `order` 지정 |
+| AI 글쓰기가 맞는 내용("판매 1위", "소설 평균보다 싸다")을 근거 없다며 삭제 | AI에 도서 한 권의 지표만 보내 순위·평균을 확인할 방법이 없었음 | 전체 순위와 장르군 평균을 `비교자료`로 함께 보내고, 확인되는 내용은 유지하도록 프롬프트 수정 |
 
 ## 14. 배운 점 · 느낀 점
 

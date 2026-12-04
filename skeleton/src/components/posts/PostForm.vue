@@ -19,7 +19,7 @@
     </div>
 
     <!-- F1118 AI 글쓰기 지원 -->
-    <AiWritingAssistant :title="form.title" :content="form.content" :item="item" @apply="(text) => (form.content = text)" />
+    <AiWritingAssistant :title="form.title" :content="form.content" :item="item" :facts="facts" @apply="(text) => (form.content = text)" />
 
     <!-- F1116 차트 첨부 -->
     <fieldset class="form-row attach">
@@ -52,6 +52,7 @@ const props = defineProps({
   item: { type: Object, required: true },
   clips: { type: Array, default: () => [] }, // 담아 둔 차트 이미지
   initial: { type: Object, default: null }, // 수정할 때의 기존 값
+  facts: { type: Object, default: null }, // AI 가 수치를 검증할 근거 자료
   submitLabel: { type: String, default: '등록하기' },
 })
 const emit = defineEmits(['submit', 'cancel'])

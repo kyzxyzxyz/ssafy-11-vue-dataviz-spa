@@ -71,6 +71,7 @@ const props = defineProps({
   title: { type: String, default: '' },
   content: { type: String, required: true },
   item: { type: Object, required: true },
+  facts: { type: Object, default: null }, // 순위·장르군 평균 (본문 수치 검증용)
 })
 const emit = defineEmits(['apply'])
 
@@ -98,13 +99,14 @@ async function request() {
           role: 'system',
           content:
             '당신은 한국어 독서 노트 편집자입니다. 글쓴이의 의견과 사실관계는 바꾸지 말고, 맞춤법·띄어쓰기·문장 흐름을 다듬습니다. ' +
-            '도서 정보가 주어지면 내용과 어긋나는 수치를 바로잡되 새로운 사실을 지어내지 않습니다. ' +
+            '도서 정보와 비교자료(전체 순위, 장르군 평균)로 본문의 수치·비교 표현을 검증합니다. 자료로 확인되는 내용은 그대로 살리고, 자료와 어긋나는 수치만 바로잡으며, 자료에 없는 사실은 지어내지 않습니다. ' +
             '반드시 JSON 으로만 답합니다: {"revised": "다듬은 본문 전체", "feedback": ["무엇을 왜 고쳤는지 짧은 문장", ...최대 4개]}',
         },
         {
           role: 'user',
           content: JSON.stringify({
             문체: tone.value,
+            비교자료: props.facts,
             도서: { 제목: i.title, 저자: i.author, 장르: i.genres.join(', '), 출간연도: i.year, 평점: i.rating, 판매부수: i.sales, 리뷰수: i.reviews, 정가: i.price },
             글제목: props.title,
             본문: props.content,

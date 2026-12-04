@@ -25,6 +25,7 @@
           :item="item"
           :clips="clips"
           :initial="editing"
+          :facts="facts"
           :submit-label="editing ? '수정 완료' : '등록하기'"
           @submit="save"
           @cancel="router.back()"
@@ -36,6 +37,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { groupStats } from '@/utils/aggregate'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ItemCard from '@/components/items/ItemCard.vue'
 import PostForm from '@/components/posts/PostForm.vue'
@@ -53,6 +55,23 @@ const router = useRouter()
 const item = computed(() => props.items.find((i) => i.id === String(route.params.itemId)))
 // ?edit=게시글id 로 들어오면 수정 모드
 const editing = computed(() => (route.query.edit ? props.posts.find((p) => p.id === route.query.edit) ?? null : null))
+
+// AI 글쓰기(F1118)가 본문의 수치를 검증할 수 있도록 순위·장르군 평균을 함께 넘긴다
+const facts = computed(() => {
+  const i = item.value
+  if (!i) return null
+  const rank = (key) => (i[key] == null ? null : props.items.filter((x) => (x[key] ?? -Infinity) > i[key]).length + 1)
+  const g = groupStats(props.items.filter((x) => x.genreGroup === i.genreGroup), () => 'g')[0]
+  return {
+    전체도서수: props.items.length,
+    판매순위: rank('sales'),
+    평점순위: rank('rating'),
+    리뷰순위: rank('reviews'),
+    장르군: i.genreGroup,
+    장르군도서수: g.count,
+    장르군평균: { 평점: Math.round(g.rating * 100) / 100, 판매부수: Math.round(g.sales), 리뷰수: Math.round(g.reviews), 정가: Math.round(g.price) },
+  }
+})
 
 function save(values) {
   if (editing.value) {

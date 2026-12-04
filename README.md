@@ -115,7 +115,7 @@ feature/…     ●──●         ●──●            요구사항 단위
 
 **GitLab 커밋 내역**
 
-> 제출 전 GitLab Repository → Commits 화면을 캡처해 `docs/screenshots/commits.png` 로 추가합니다.
+![GitLab 커밋 내역](docs/screenshots/commits.png)
 
 ---
 
@@ -337,7 +337,9 @@ src/
 
 ### GitLab 커밋 내역 (NF1101)
 
-> 제출 전 GitLab 의 Repository → Commits 화면을 캡처해 `docs/screenshots/commits.png` 로 추가합니다.
+모든 커밋이 `type: 내용` 형식이며 작성자는 실명(최기영)으로 통일되어 있습니다.
+
+![GitLab 커밋 내역](docs/screenshots/commits.png)
 
 ## 13. 개발하며 겪은 문제와 해결
 

@@ -6,3 +6,9 @@ dist
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# 제출 대상이 아닌 제공 자료
+dataset/
+live-code/
+*.pdf
+.claude/

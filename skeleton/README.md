@@ -27,35 +27,95 @@ Vue 3 (`<script setup>`), Vue Router 4, Axios, Chart.js 4 + vue-chartjs, Apache 
 
 ## 2. 팀 협업 (NF1101)
 
-> ⚠ 아래 원칙은 팀원과 합의한 내용으로 채우고, 프로젝트 종료 후 지켜졌는지 점검합니다.
+### 2-1. 브랜치 전략 — Git Flow 간소화
 
-### 브랜치 전략 — GitHub Flow 변형
-
-| 브랜치 | 용도 |
-|---|---|
-| `master` | 제출용. 동작이 확인된 코드만 merge |
-| `develop` | 기능 브랜치를 모아 통합 테스트 |
-| `feature/<요구사항번호>-<이름>` | 기능 단위 작업 (예: `feature/F1102-preprocess`, `feature/F1115-dashboard`) |
-| `fix/<내용>` | 버그 수정 |
-| `docs/readme` | README 작성 |
-
-- 기능 브랜치는 `develop` 에서 만들고, 작업이 끝나면 Merge Request 로 `develop` 에 합칩니다.
-- 공통 파일(`App.vue`, `utils/`, `assets/main.css`)은 담당자를 정해 충돌을 줄입니다.
-
-### 커밋 메시지 규칙
+여러 명이 같은 SPA 를 동시에 고치므로, 제출본(`master`)을 항상 실행 가능한 상태로 지키고 기능 단위로 나눠 작업하는 Git Flow 를 프로젝트 규모(1일)에 맞게 줄여 사용합니다.
 
 ```
-<type>(<요구사항번호>): <내용>
-
-feat(F1105): 항목 목록 페이지네이션 구현
-fix(F1116): JPEG 저장 시 배경이 검게 나오는 문제 수정
-docs: README 데이터 전처리 방식 정리
+master  ──●────────────────────────●──────── 제출
+           \                      /
+develop     ●───●───●───●───●───●          통합·테스트
+             \     /     \     /
+feature/…     ●──●         ●──●            요구사항 단위 작업
 ```
 
-`feat` 기능 · `fix` 버그 · `refactor` 구조 개선 · `style` 스타일 · `docs` 문서 · `chore` 설정
+**브랜치 생성 원칙**
+1. `master` 에는 직접 커밋하지 않고, `develop` 이 실행 확인된 시점에만 merge 합니다.
+2. 새 작업은 항상 최신 `develop` 에서 브랜치를 만듭니다. (`git switch develop && git pull && git switch -c feature/F1105-items-list`)
+3. 브랜치 하나에는 요구사항 하나(또는 밀접한 묶음)만 담아, 리뷰와 되돌리기를 쉽게 합니다.
+4. merge 가 끝난 브랜치는 GitLab 에서 삭제합니다.
 
-- 커밋 시점: 하나의 요구사항(또는 그 안의 의미 있는 단위)이 동작할 때
-- GitLab 커밋 내역 스크린샷: `docs/screenshots/commits.png` (제출 전 추가)
+**Merge Request 규칙**
+- 기능 브랜치 → `develop` 은 GitLab Merge Request 로만 합칩니다. 제목은 커밋 규칙과 같은 형식, 본문에 구현 요구사항 번호와 확인 방법을 적습니다.
+- 다른 팀원 1명이 화면을 직접 실행해 보고 승인한 뒤 merge 합니다.
+- MR 전에 `develop` 을 먼저 받아(`git pull origin develop`) 충돌을 자기 브랜치에서 해결합니다.
+
+**충돌 예방**
+- 여러 화면이 함께 쓰는 공통 파일은 담당자를 정해 둡니다: `App.vue`·`router/`(상태·라우팅), `utils/`(전처리·집계), `assets/main.css`(공통 스타일), `components/charts/chartjs.js`·`echartsTheme.js`(차트 공통 설정).
+- 공통 파일을 고쳐야 하면 먼저 팀 채널에 알리고, 그 변경만 담은 작은 MR 로 먼저 합칩니다.
+- `.env`, `node_modules/`, `dist/` 는 `.gitignore` 로 제외해 각자 환경 차이로 인한 충돌을 막습니다.
+
+**문제 상황 대응**
+- 충돌·잘못된 merge·푸시 실수가 생기면 바로 고치기 전에 `git log --graph` 와 `git status` 로 원인을 확인하고, 원인과 해결 방법을 아래 [2-4](#2-4-원칙-점검) 에 기록합니다.
+- 공유 브랜치의 기록을 바꾸는 강제 푸시는 원칙적으로 금지하고, 불가피하면 팀원 동의 후 `--force-with-lease` 로만 합니다.
+
+### 2-2. 브랜치별 용도
+
+| 브랜치 | 용도 | 예시 |
+|---|---|---|
+| `master` | 제출용. 실행 확인된 버전만 존재 | — |
+| `develop` | 기능 브랜치를 모아 통합 실행·테스트 | — |
+| `feature/<요구사항번호>-<설명>` | 요구사항 단위 기능 개발 | `feature/F1102-preprocess`, `feature/F1105-items-list`, `feature/F1115-dashboard`, `feature/F1118-ai-writing` |
+| `fix/<설명>` | 통합 후 발견한 버그 수정 | `fix/chart-jpeg-background` |
+| `docs/<설명>` | README·캡처 등 문서 작업 | `docs/readme`, `docs/screenshots` |
+
+### 2-3. 커밋 메시지 규칙
+
+```
+<type>(<요구사항번호>): <무엇을 했는지 한 줄 요약>
+
+<필요하면 본문: 왜 바꿨는지, 무엇이 달라지는지>
+```
+
+| type | 용도 | 예시 |
+|---|---|---|
+| `feat` | 새 기능 | `feat(F1105): 도서 목록 페이지네이션 구현` |
+| `fix` | 버그 수정 | `fix(F1116): JPEG 저장 시 배경이 검게 나오는 문제 수정` |
+| `refactor` | 동작은 같고 구조만 개선 | `refactor(NF1103): 차트 공통 옵션을 chartjs.js 로 분리` |
+| `style` | CSS·UI 스타일 | `style: 카드 그리드 반응형 정리` |
+| `docs` | 문서 | `docs: README 전처리 방식 정리` |
+| `chore` | 설정·패키지 | `chore: echarts 트리 셰이킹 설정` |
+
+- 요약은 한국어, 50자 이내, 마침표 없이 씁니다. 요구사항과 관련 있으면 번호를 꼭 붙여 어떤 요구사항을 위한 커밋인지 드러냅니다.
+- **커밋 시점**: 하나의 기능이 화면에서 동작을 확인한 시점(예: 필터가 실제로 목록을 걸러 낼 때). 동작하지 않는 중간 상태는 커밋하지 않고, 하나의 커밋에는 하나의 목적만 담습니다.
+- 커밋 작성자 이름은 GitLab 계정의 실명으로 통일합니다. (`git config user.name "이름"`)
+
+### 2-4. 원칙 점검
+
+프로젝트 종료 시점의 GitLab 기록을 기준으로 점검한 결과입니다.
+
+| 원칙 | 결과 | 비고 |
+|---|---|---|
+| `.env` 등 민감 정보 제외 | ✅ 지킴 | `.env` 는 커밋 기록에 없음, `.env.example` 만 제출 |
+| 커밋 type 접두어 사용 | ✅ 지킴 | `feat:`, `docs:` |
+| 커밋 메시지에 요구사항 번호 | ⚠ 일부 | 전체 기능을 한 커밋에 담아 메시지에 범위(`F1101~F1119`)로만 표기 |
+| 하나의 커밋에 하나의 목적 | ⚠ 지키지 못함 | 기능 구현 전체가 첫 커밋 1개에 포함됨 |
+| `feature` 브랜치 → MR → `develop` → `master` | ⚠ 지키지 못함 | 모든 작업을 `master` 에 직접 커밋 |
+| 강제 푸시 금지 | ⚠ 1회 예외 | 아래 문제 상황 참고 |
+
+**문제 상황과 원인 분석 — 커밋 작성자 이름 오류와 강제 푸시**
+- 상황: 푸시한 커밋 2개의 작성자가 실명이 아닌 `kyzxyzxyz` 로 기록됨.
+- 원인: 저장소별 `user.name` 을 설정하지 않아, 다른 용도로 설정해 둔 전역(`--global`) 값이 그대로 쓰임.
+- 해결: 저장소에 `git config user.name "최기영"` 을 설정하고, `git rebase --root --exec "git commit --amend --no-edit --reset-author"` 로 두 커밋의 작성자를 고친 뒤 다른 팀원이 아직 받지 않은 것을 확인하고 `git push --force-with-lease` 로 반영.
+- 교훈: 저장소를 만들 때 작성자 설정부터 확인하고, 강제 푸시는 원격이 예상한 커밋일 때만 덮어쓰는 `--force-with-lease` 를 사용한다.
+
+**다음 프로젝트에서 개선할 점**
+- 시작할 때 `develop` 브랜치와 기능별 `feature` 브랜치를 먼저 만들고, 요구사항 하나가 동작할 때마다 커밋한다.
+- MR 리뷰를 거쳐 merge 해 팀원 모두가 서로의 코드를 한 번씩 보게 한다.
+
+**GitLab 커밋 내역**
+
+> 제출 전 GitLab Repository → Commits 화면을 캡처해 `docs/screenshots/commits.png` 로 추가합니다.
 
 ---
 

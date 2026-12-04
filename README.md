@@ -257,7 +257,7 @@ feature/…     ●──●         ●──●            요구사항 단위
 
 ## 9. 비기능 요구사항
 
-- **NF1102 API Key 관리**: `GMS_KEY` 는 `.env` 에만 저장(`.gitignore` 에 포함), `.env.example` 만 제출합니다. 외부 API 두 개는 Key가 필요 없는 것으로 골랐습니다.
+- **NF1102 API Key 관리**: `GMS_KEY` 는 `.env` 에만 저장(`.gitignore` 에 포함), `.env.example` 만 제출합니다. 외부 API 두 개는 Key가 필요 없는 것으로 골랐습니다. 단, Vite 는 `import.meta.env` 값을 빌드 결과물에 그대로 넣기 때문에 `.env` 가 있는 상태로 `npm run build` 한 `dist/` 에는 키가 포함됩니다. 그래서 `dist/` 는 제출·배포하지 않고(`.gitignore`), AI 기능은 개발 서버 프록시로만 사용합니다.
 - **NF1103 컴포넌트 구조**: 차트 8개를 각각 컴포넌트로 분리, 공통 설정은 위 6장 참고.
 - **NF1104 데이터 처리**: 집계 후 렌더링, 목록 페이지네이션(24권/10편), 검색 디바운스, `shallowRef` + `Object.freeze`, 산점도는 ECharts `large` 모드, 라우트 지연 로딩(views 를 `import()`).
 
@@ -282,7 +282,7 @@ src/
 │   ├── aggregate.js        분류·연도별 집계, 박스플롯, 백분위, AI 요약
 │   ├── format.js           숫자·날짜 포맷, 장르군 색상·이미지
 │   └── samplePosts.js      첫 방문용 예시 게시글
-├── views/                  LandingView, InsightsView, items/*, posts/*
+├── views/                  LandingView, InsightsView, NotFoundView(404), items/*, posts/*
 └── components/
     ├── NavBar.vue
     ├── landings/           HeroStats, TopBooks, GenreShowcase, PopularPosts, NewReleases
@@ -348,6 +348,9 @@ src/
 | 페이지를 옮겨도 스크롤이 중간에 남음 | Vue Router 기본 동작 | `scrollBehavior` 추가 (필터 query 변경 시에는 유지) |
 | 외부 도서 API 429 | Google Books Key 없는 요청의 공용 한도 | Open Library 로 교체 |
 | 가격대 막대가 고가·저가·중가 순 | 가나다 정렬 | 분류 정의에 `order` 지정 |
+| 대시보드 연도 칸을 비우거나 시작 > 끝이면 0권 | 입력값을 그대로 비교 | 빈 값은 데이터 범위 끝값으로, 순서가 뒤바뀌면 서로 바꿔 적용 |
+| 모바일에서 댓글 등록 버튼·리포트 표가 화면 밖으로 넘침 | 입력란의 기본 최소 너비, 넓은 표 | `min-width: 0`, 표는 가로 스크롤 영역으로 감쌈 |
+| 없는 주소로 들어가면 빈 화면 | 일치하는 라우트가 없음 | 404 화면(`NotFoundView`) 추가 |
 | AI 글쓰기가 맞는 내용("판매 1위", "소설 평균보다 싸다")을 근거 없다며 삭제 | AI에 도서 한 권의 지표만 보내 순위·평균을 확인할 방법이 없었음 | 전체 순위와 장르군 평균을 `비교자료`로 함께 보내고, 확인되는 내용은 유지하도록 프롬프트 수정 |
 
 ## 14. 회고 — 배운 점 · 어려웠던 점 · 느낀 점

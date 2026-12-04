@@ -120,15 +120,24 @@ function reset() {
   megaOnly.value = false
 }
 
+// 연도 입력값 보정: 비어 있으면 데이터 범위 끝값, 시작 > 끝이면 서로 바꾼다
+const yearRange = computed(() => {
+  const { yearMin, yearMax } = bounds.value
+  const from = Number.isFinite(yearFrom.value) ? yearFrom.value : yearMin
+  const to = Number.isFinite(yearTo.value) ? yearTo.value : yearMax
+  return from <= to ? [from, to] : [to, from]
+})
+
 // 필터를 적용한 항목 — 모든 차트가 이 값을 받는다
 const filtered = computed(() => {
   const gs = new Set(groups.value)
-  const allYears = yearFrom.value <= bounds.value.yearMin && yearTo.value >= bounds.value.yearMax
+  const [from, to] = yearRange.value
+  const allYears = from <= bounds.value.yearMin && to >= bounds.value.yearMax
   return props.items.filter(
     (i) =>
       gs.has(i.genreGroup) &&
       // 연도 필터를 건드리지 않았다면 연도 결측(이상값 제거) 도서도 포함
-      (allYears ? true : i.year != null && i.year >= yearFrom.value && i.year <= yearTo.value) &&
+      (allYears ? true : i.year != null && i.year >= from && i.year <= to) &&
       (i.price == null || i.price <= priceMax.value) &&
       (i.rating ?? 0) >= ratingMin.value &&
       (!megaOnly.value || i.isMegaSeller),
@@ -141,7 +150,7 @@ const overall = computed(() => avgOf(props.items))
 
 const filterDesc = computed(() => ({
   장르군: groups.value.length === GENRE_GROUPS.length ? '전체' : groups.value.join(', '),
-  출간연도: `${yearFrom.value}~${yearTo.value}`,
+  출간연도: yearRange.value.join('~'),
   정가상한: priceMax.value,
   최소평점: ratingMin.value,
   메가베스트셀러만: megaOnly.value,

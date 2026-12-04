@@ -11,6 +11,8 @@ const router = createRouter({
     { path: '/posts/:postId', name: 'PostDetail', component: () => import('@/views/posts/PostDetailView.vue') },
     { path: '/posts/:itemId/write', name: 'PostWrite', component: () => import('@/views/posts/PostWriteView.vue') },
     { path: '/insights', name: 'Insights', component: () => import('@/views/InsightsView.vue') },
+    // 위 주소에 해당하지 않으면 404 화면
+    { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('@/views/NotFoundView.vue') },
   ],
   // 다른 화면으로 이동하면 맨 위에서 시작하고, 뒤로 가기는 이전 위치로 돌아간다.
   // 같은 화면에서 주소의 query 만 바뀌면(목록 필터) 스크롤을 유지한다

@@ -153,7 +153,7 @@ label.check { flex-direction: row; align-items: center; gap: 6px; }
 .item-meta { margin: 0 0 8px; font-size: 0.8rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 12px; margin: 0; font-size: 0.82rem; }
 .item-stats div { display: flex; justify-content: space-between; gap: 6px; }
-.item-stats dt { color: var(--ink-2); }
+.item-stats dt { color: var(--ink-2); white-space: nowrap; }
 .item-stats dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stars { color: #f2a600; letter-spacing: -1px; }
 .pagination { display: flex; justify-content: center; gap: 4px; margin: 24px 0 0; flex-wrap: wrap; }
@@ -232,14 +232,20 @@ th { color: var(--ink-2); font-weight: 600; }
 .attachments figure { margin: 0 0 16px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
 .attachments figcaption { font-size: 0.82rem; color: var(--ink-2); margin-top: 6px; }
 .post-actions { display: flex; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
-.ref-card { margin: 18px 0; }
+.ref-card { margin: 18px 0; max-width: 640px; }
 .comments { margin-top: 18px; }
 .comment-list { list-style: none; padding: 0; margin: 0 0 14px; }
 .comment-list li { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .comment-list p { margin: 4px 0; }
 .comment-form { display: flex; gap: 8px; }
 .comment-author { width: 130px; }
-.comment-input { flex: 1; }
+.comment-input { flex: 1; min-width: 0; }
+.table-scroll { overflow-x: auto; }
+.table-scroll table { min-width: 640px; }
+.report-grid > * { min-width: 0; }
+.not-found { padding: 56px 16px; }
+.not-found-code { font-size: 3rem; font-weight: 800; margin: 0; color: var(--ink); }
+.not-found .hero-actions { justify-content: center; margin-top: 16px; }
 .write-layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
 .write-layout aside { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 10px; }
 .clip-tray ul { list-style: none; padding: 0; margin: 6px 0 0; font-size: 0.82rem; }
@@ -289,4 +295,5 @@ th { color: var(--ink-2); font-weight: 600; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .card-grid { grid-template-columns: 1fr; }
   .diff-side { grid-template-columns: 1fr; }
+  .comment-author { width: 88px; }
 }

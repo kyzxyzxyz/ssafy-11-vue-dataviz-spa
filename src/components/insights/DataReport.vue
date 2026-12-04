@@ -36,15 +36,17 @@
 
       <section class="span-2">
         <h3>수치 필드 IQR 이상치 점검 (원본 기준)</h3>
+        <div class="table-scroll">
         <table class="compact-table">
           <thead><tr><th>필드</th><th>최소</th><th>Q1</th><th>중앙값</th><th>Q3</th><th>최대</th><th>정상 범위</th><th>이상치</th></tr></thead>
           <tbody>
             <tr v-for="o in report.outliers" :key="o.field">
-              <td>{{ o.label }}</td><td>{{ n(o.min) }}</td><td>{{ n(o.q1) }}</td><td>{{ n(o.median) }}</td><td>{{ n(o.q3) }}</td><td>{{ n(o.max) }}</td>
-              <td>{{ n(o.lower) }} ~ {{ n(o.upper) }}</td><td>{{ fmtNumber(o.count) }} ({{ fmtPercent(o.ratio) }})</td>
+              <td>{{ o.label }}</td><td>{{ n(o.min, o.field) }}</td><td>{{ n(o.q1, o.field) }}</td><td>{{ n(o.median, o.field) }}</td><td>{{ n(o.q3, o.field) }}</td><td>{{ n(o.max, o.field) }}</td>
+              <td>{{ n(o.lower, o.field) }} ~ {{ n(o.upper, o.field) }}</td><td>{{ fmtNumber(o.count) }} ({{ fmtPercent(o.ratio) }})</td>
             </tr>
           </tbody>
         </table>
+        </div>
       </section>
 
       <CorrelationHeatmap class="span-2" :labels="report.correlation.labels" :matrix="report.correlation.matrix" @clip="emit('clip', $event)" />
@@ -59,5 +61,6 @@ import { fmtNumber, fmtPercent } from '@/utils/format'
 
 defineProps({ report: { type: Object, required: true } })
 const emit = defineEmits(['clip'])
-const n = (v) => (Math.abs(v) < 10 ? Number(v.toFixed(2)).toString() : fmtNumber(v))
+// 연도는 1,990 처럼 쉼표가 붙지 않게 그대로, 작은 수(평점)는 소수 둘째 자리까지
+const n = (v, field) => (field === 'publication_year' ? String(Math.round(v)) : Math.abs(v) < 10 ? Number(v.toFixed(2)).toString() : fmtNumber(v))
 </script>
